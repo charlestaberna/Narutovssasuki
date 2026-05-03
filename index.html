@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naruto Shippuden - Naruto vs Sasuke</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --naruto-orange: #FF6B00;
+    --naruto-yellow: #FFD700;
+    --sasuke-blue: #1A0080;
+    --sasuke-purple: #6600CC;
+    --bg-dark: #050510;
+    --bg-mid: #0A0A20;
+    --chakra-blue: #00CFFF;
+    --sharingan-red: #CC0000;
+    --leaf-green: #00AA44;
+    --health-green: #00FF66;
+    --health-red: #FF2222;
+    --text-glow: #FFFFFF;
+    --panel-bg: rgba(5, 5, 20, 0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    font-family: 'Orbitron', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: none;
+  }
+
+  /* ── Custom cursor ── */
+  #cursor {
+    position: fixed; width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 30%, var(--naruto-orange) 100%);
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 12px var(--naruto-orange);
+    transition: transform 0.05s;
+  }
+
+  /* ── SCENE ── */
+  #scene {
+    position: relative; width: 100vw; height: 100vh;
+    perspective: 1200px;
+    overflow: hidden;
+  }
+
+  /* ── SKY / BG ── */
+  #sky {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, #1a0040 0%, #050510 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+    animation: skyPulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes skyPulse {
+    0%  { filter: hue-rotate(0deg) brightness(1); }
+    50% { filter: hue-rotate(20deg) brightness(1.15); }
+    100%{ filter: hue-rotate(-15deg) brightness(0.9); }
+  }
+
+  /* Stars */
+  .star {
+    position: absolute; border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--d, 3s) var(--dl, 0s) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+
+  /* Moon */
+  #moon {
+    position: absolute; top: 6%; left: 50%; transform: translateX(-50%);
+    width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffde0, #c8c070 60%, #888840);
+    box-shadow: 0 0 60px 20px rgba(255,240,100,0.25), 0 0 120px 40px rgba(255,200,50,0.12);
+    animation: moonGlow 4s ease-in-out infinite alternate;
+  }
+  @keyframes moonGlow {
+    from { box-shadow: 0 0 60px 20px rgba(255,240,100,0.25), 0 0 120px 40px rgba(255,200,50,0.12); }
+    to   { box-shadow: 0 0 80px 30px rgba(255,240,100,0.4),  0 0 160px 60px rgba(255,200,50,0.2); }
+  }
+
+  /* Clouds */
+  .cloud {
+    position: absolute; border-radius: 50px;
+    background: rgba(80,40,120,0.18);
+    filter: blur(18px);
+    animation: driftCloud var(--cd, 40s) var(--cdl, 0s) linear infinite;
+  }
+  @keyframes driftCloud { from { transform: translateX(-300px); } to { transform: translateX(110vw); } }
+
+  /* ── GROUND / ARENA ── */
+  #ground {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 32vh;
+    background:
+      linear-gradient(180deg, transparent 0%, rgba(30,15,60,0.7) 30%, #0d0820 100%);
+    transform-style: preserve-3d;
+  }
+
+  /* 3-D floor grid */
+  #floor-grid {
+    position: absolute; bottom: 0; left: -30%; right: -30%; height: 80%;
+    background:
+      repeating-linear-gradient(90deg, rgba(100,50,200,0.12) 0, rgba(100,50,200,0.12) 1px, transparent 1px, transparent 80px),
+      repeating-linear-gradient(0deg,  rgba(100,50,200,0.12) 0, rgba(100,50,200,0.12) 1px, transparent 1px, transparent 80px);
+    transform: rotateX(72deg) translateY(30%);
+    transform-origin: bottom center;
+  }
+
+  /* Rock formations */
+  .rock {
+    position: absolute; bottom: 30%;
+    background: linear-gradient(160deg, #2a1a3a, #150d25);
+    border-radius: 8px 12px 0 0;
+    box-shadow: inset -4px 0 12px rgba(0,0,0,0.6), 0 0 20px rgba(100,50,200,0.15);
+  }
+
+  /* Water/lava cracks */
+  #arena-cracks {
+    position: absolute; bottom: 30%; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg,
+      transparent 0%, var(--sasuke-purple) 20%,
+      transparent 40%, var(--naruto-orange) 60%,
+      transparent 80%);
+    filter: blur(2px);
+    animation: crackGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes crackGlow {
+    from { opacity: 0.4; } to { opacity: 1; filter: blur(3px); }
+  }
+
+  /* ── FIGHTERS ── */
+  .fighter {
+    position: absolute; bottom: 30%;
+    width: 80px; height: 160px;
+    transform-style: preserve-3d;
+    transition: none;
+    filter: drop-shadow(0 0 16px var(--aura));
+    image-rendering: pixelated;
+  }
+
+  /* Characters built from CSS shapes */
+  .char-body { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 6px; }
+
+  /* ── NARUTO ── */
+  #naruto {
+    left: 12%;
+    --aura: rgba(255,140,0,0.8);
+    animation: narutoFloat 2.5s ease-in-out infinite;
+  }
+  @keyframes narutoFloat {
+    0%,100%{ transform: translateY(0) scaleX(1); }
+    50%    { transform: translateY(-8px) scaleX(1); }
+  }
+
+  /* Naruto SVG inline character */
+  #naruto-sprite { width:80px; height:160px; position:absolute; top:0; left:0; }
+  #sasuke-sprite { width:80px; height:160px; position:absolute; top:0; left:0; }
+
+  #sasuke {
+    right: 12%;
+    --aura: rgba(100,0,220,0.8);
+    animation: sasukeFloat 2.8s ease-in-out infinite;
+    transform: scaleX(-1);
+  }
+  @keyframes sasukeFloat {
+    0%,100%{ transform: scaleX(-1) translateY(0); }
+    50%    { transform: scaleX(-1) translateY(-10px); }
+  }
+
+  /* ── AURA RINGS ── */
+  .aura-ring {
+    position: absolute; border-radius: 50%; border: 2px solid;
+    pointer-events: none;
+    animation: auraRingPulse 1.5s ease-out infinite;
+    transform: translateX(-50%) rotateX(70deg);
+    left: 50%; bottom: 0;
+  }
+  @keyframes auraRingPulse {
+    0%  { width: 60px; height: 20px; opacity: 1; }
+    100%{ width: 160px; height: 50px; opacity: 0; }
+  }
+  .naruto-ring { border-color: var(--naruto-orange); }
+  .sasuke-ring { border-color: var(--sasuke-purple); }
+
+  /* ── HEALTH BARS ── */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 100;
+    background: linear-gradient(180deg, rgba(5,5,20,0.95) 0%, transparent 100%);
+  }
+
+  .fighter-hud { display: flex; flex-direction: column; gap: 6px; width: 38%; }
+  .fighter-hud.right { align-items: flex-end; }
+
+  .hud-name {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 13px; font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px currentColor;
+  }
+  .naruto-name { color: var(--naruto-orange); }
+  .sasuke-name { color: var(--sasuke-purple); }
+
+  .health-bar-wrap {
+    height: 18px; background: rgba(255,255,255,0.08);
+    border-radius: 9px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+  }
+  .health-bar {
+    height: 100%; border-radius: 9px;
+    transition: width 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .health-bar::after {
+    content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: healthShine 2s linear infinite;
+  }
+  @keyframes healthShine { to { left: 200%; } }
+
+  .naruto-hp { background: linear-gradient(90deg, var(--naruto-orange), var(--naruto-yellow)); }
+  .sasuke-hp  { background: linear-gradient(90deg, var(--sasuke-purple), var(--chakra-blue)); }
+
+  .chakra-bar-wrap { height: 10px; background: rgba(255,255,255,0.06); border-radius: 5px; overflow: hidden; }
+  .chakra-bar { height: 100%; border-radius: 5px; background: linear-gradient(90deg, #00aaff, #00ffff); transition: width 0.2s; animation: chakraPulse 1s ease-in-out infinite alternate; }
+  @keyframes chakraPulse { from { filter: brightness(1); } to { filter: brightness(1.5); } }
+  .naruto-chakra { background: linear-gradient(90deg, #FF6B00, #FFD700); }
+  .sasuke-chakra  { background: linear-gradient(90deg, #6600CC, #00CFFF); }
+
+  .stat-row { display: flex; justify-content: space-between; font-size: 9px; color: rgba(255,255,255,0.5); letter-spacing: 1px; }
+
+  /* ── CENTER HUD ── */
+  #center-hud {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  #round-timer {
+    font-size: 36px; font-weight: 900; color: #fff;
+    text-shadow: 0 0 20px var(--chakra-blue), 0 0 40px rgba(0,200,255,0.4);
+    line-height: 1;
+  }
+  #round-label {
+    font-size: 9px; color: var(--chakra-blue); letter-spacing: 3px;
+  }
+  #vs-badge {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 2px;
+  }
+
+  /* ── CONTROLS ── */
+  #controls-panel {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 12px 24px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    background: linear-gradient(0deg, rgba(5,5,20,0.95) 0%, transparent 100%);
+    z-index: 100;
+  }
+
+  .ctrl-side { display: flex; flex-direction: column; gap: 8px; }
+  .ctrl-side.right { align-items: flex-end; }
+
+  .ctrl-title {
+    font-size: 9px; letter-spacing: 2px;
+    color: rgba(255,255,255,0.4);
+  }
+  .ctrl-row { display: flex; gap: 6px; align-items: center; }
+  .key {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 28px; padding: 0 6px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 5px;
+    font-size: 10px; color: rgba(255,255,255,0.7);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.4);
+  }
+  .key.active { background: rgba(255,150,0,0.3); border-color: var(--naruto-orange); color: var(--naruto-orange); }
+  .key.sasuke-key { background: rgba(100,0,200,0.2); }
+  .key.sasuke-key.active { border-color: var(--sasuke-purple); color: var(--sasuke-purple); }
+  .ctrl-label { font-size: 9px; color: rgba(255,255,255,0.4); }
+
+  /* ── PARTICLES ── */
+  #particles { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+
+  .particle {
+    position: absolute; border-radius: 50%;
+    pointer-events: none;
+    animation: particleFly var(--pt, 0.8s) ease-out forwards;
+  }
+  @keyframes particleFly {
+    from { transform: translate(0,0) scale(1); opacity: 1; }
+    to   { transform: translate(var(--tx, 60px), var(--ty, -80px)) scale(0); opacity: 0; }
+  }
+
+  /* ── EFFECTS ── */
+  .jutsu-flash {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), rgba(255,200,0,0.6) 0%, transparent 60%);
+    pointer-events: none;
+    animation: flashOut 0.4s ease-out forwards;
+    z-index: 60;
+  }
+  .jutsu-flash.sasuke-flash { background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), rgba(100,0,255,0.6) 0%, transparent 60%); }
+  @keyframes flashOut { from { opacity:1; } to { opacity:0; } }
+
+  /* ── ANNOUNCER TEXT ── */
+  #announcer {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(28px, 5vw, 60px);
+    font-weight: 900; color: #fff; white-space: nowrap;
+    text-shadow: 0 0 20px #FFD700, 0 0 60px #FF6B00;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  #announcer.show { opacity: 1; animation: announceIn 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+  #announcer.hide { animation: announceOut 0.5s ease-in forwards; }
+  @keyframes announceIn  { from { transform: translate(-50%,-50%) scale(0.4); } to { transform: translate(-50%,-50%) scale(1); } }
+  @keyframes announceOut { from { opacity:1; } to { opacity:0; transform: translate(-50%,-50%) scale(1.2); } }
+
+  /* ── ATTACK ANIMATIONS ── */
+  .punch-effect {
+    position: absolute;
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 70;
+    animation: punchBurst 0.35s ease-out forwards;
+  }
+  @keyframes punchBurst {
+    0%   { transform: scale(0.2); opacity: 1; }
+    60%  { transform: scale(1.4); opacity: 0.8; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+  .naruto-punch { background: radial-gradient(circle, #fff 0%, #FFD700 40%, var(--naruto-orange) 70%, transparent 100%); }
+  .sasuke-punch { background: radial-gradient(circle, #fff 0%, #aaf 40%, var(--sasuke-purple) 70%, transparent 100%); }
+
+  /* Rasengan */
+  .rasengan {
+    position: absolute; border-radius: 50%;
+    width: 70px; height: 70px;
+    background: radial-gradient(circle, #fff 0%, #00cfff 30%, var(--naruto-orange) 70%, transparent 100%);
+    border: 3px solid rgba(255,255,255,0.6);
+    box-shadow: 0 0 30px #00cfff, 0 0 60px var(--naruto-orange);
+    pointer-events: none; z-index: 70;
+    animation: rasenganSpin 0.5s linear infinite, rasenganMove 0.6s ease-out forwards;
+  }
+  @keyframes rasenganSpin { to { transform: rotate(360deg); } }
+  @keyframes rasenganMove { from { left: 20%; } to { left: 60%; } }
+
+  /* Chidori */
+  .chidori {
+    position: absolute; border-radius: 50%;
+    width: 70px; height: 70px;
+    background: radial-gradient(circle, #fff 0%, #aaccff 30%, var(--sasuke-purple) 70%, transparent 100%);
+    border: 3px solid rgba(150,150,255,0.6);
+    box-shadow: 0 0 30px var(--chakra-blue), 0 0 60px var(--sasuke-purple);
+    pointer-events: none; z-index: 70;
+    animation: chidoriSpin 0.3s linear infinite, chidoriMove 0.6s ease-out forwards;
+  }
+  @keyframes chidoriSpin { to { transform: rotate(-360deg); } }
+  @keyframes chidoriMove { from { right: 20%; } to { right: 60%; } }
+
+  /* Sharingan overlay on Sasuke */
+  #sharingan-overlay {
+    position: absolute; width: 40px; height: 40px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, #111 30%, #CC0000 70%, #880000 100%);
+    border: 2px solid #ff3333;
+    box-shadow: 0 0 16px #CC0000, 0 0 32px #880000;
+    opacity: 0; z-index: 80;
+    animation: sharinganSpin 1s linear infinite;
+    transform-origin: center;
+  }
+  @keyframes sharinganSpin { to { transform: rotate(360deg); } }
+
+  /* Kyuubi (Nine-tails) */
+  #kyuubi-aura {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 15% 60%, rgba(255,80,0,0.18) 0%, transparent 50%);
+    pointer-events: none; z-index: 45; opacity: 0;
+    animation: kyuubiPulse 1s ease-in-out infinite alternate;
+    transition: opacity 0.5s;
+  }
+  @keyframes kyuubiPulse { from{opacity:0;} to{opacity:1;} }
+
+  /* ── SCREEN SHAKE ── */
+  @keyframes screenShake {
+    0%,100%{ transform: translate(0,0) rotate(0deg); }
+    10%{ transform: translate(-6px, 3px) rotate(-0.5deg); }
+    30%{ transform: translate(6px, -4px) rotate(0.5deg); }
+    50%{ transform: translate(-4px, 6px) rotate(-0.3deg); }
+    70%{ transform: translate(4px, -3px) rotate(0.3deg); }
+    90%{ transform: translate(-3px, 2px) rotate(-0.2deg); }
+  }
+  .shake { animation: screenShake 0.35s ease-in-out; }
+
+  /* ── WIN SCREEN ── */
+  #win-screen {
+    position: absolute; inset: 0; z-index: 300;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(5,5,20,0.92);
+    backdrop-filter: blur(12px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  #win-screen.active { opacity: 1; pointer-events: all; }
+  #win-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(36px, 7vw, 80px);
+    font-weight: 900; color: var(--naruto-orange);
+    text-shadow: 0 0 30px var(--naruto-orange), 0 0 80px rgba(255,150,0,0.5);
+    animation: winPulse 1s ease-in-out infinite alternate;
+    text-align: center;
+  }
+  @keyframes winPulse { from{text-shadow:0 0 30px var(--naruto-orange);} to{text-shadow:0 0 80px var(--naruto-orange),0 0 120px rgba(255,150,0,0.6);} }
+  #win-subtitle { font-size: 14px; color: rgba(255,255,255,0.5); letter-spacing: 4px; margin-top: 12px; }
+  #restart-btn {
+    margin-top: 40px; padding: 14px 48px;
+    background: linear-gradient(135deg, var(--naruto-orange), var(--naruto-yellow));
+    border: none; border-radius: 8px; cursor: pointer;
+    font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 700;
+    color: #111; letter-spacing: 2px;
+    box-shadow: 0 0 30px rgba(255,150,0,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  #restart-btn:hover { transform: scale(1.05); box-shadow: 0 0 50px rgba(255,150,0,0.7); }
+
+  /* ── LOADING SCREEN ── */
+  #loading {
+    position: fixed; inset: 0; z-index: 500;
+    background: #000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px;
+    transition: opacity 0.8s;
+  }
+  #loading.fade { opacity: 0; pointer-events: none; }
+  #loading-title {
+    font-family: 'Cinzel Decorative', cursive; font-size: clamp(22px, 4vw, 48px);
+    color: var(--naruto-orange); font-weight: 900;
+    text-shadow: 0 0 30px var(--naruto-orange);
+    text-align: center;
+  }
+  #loading-bar-wrap { width: 60%; max-width: 400px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  #loading-bar { height: 100%; background: linear-gradient(90deg, var(--naruto-orange), var(--naruto-yellow)); border-radius: 3px; width: 0%; transition: width 0.05s; }
+  #loading-hint { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 2px; }
+
+  /* ── MOBILE CONTROLS ── */
+  #mobile-btns {
+    display: none;
+    position: absolute; bottom: 10px; left: 0; right: 0;
+    justify-content: space-between; padding: 0 20px;
+    z-index: 110;
+  }
+  @media (max-width: 700px) { #mobile-btns { display: flex; } #controls-panel { display: none; } }
+  .mobile-side { display: flex; gap: 8px; }
+  .mbtn {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    border: none; cursor: pointer; color: #fff; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  .mbtn-n { background: rgba(255,107,0,0.7); box-shadow: 0 0 20px rgba(255,107,0,0.5); }
+  .mbtn-s { background: rgba(102,0,204,0.7); box-shadow: 0 0 20px rgba(102,0,204,0.5); }
+
+  /* Sound icon */
+  #sound-toggle {
+    position: absolute; top: 14px; right: 14px; z-index: 200;
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; color: rgba(255,255,255,0.6);
+    transition: all 0.2s;
+  }
+  #sound-toggle:hover { background: rgba(255,255,255,0.12); color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+
+<!-- Loading screen -->
+<div id="loading">
+  <div id="loading-title">NARUTO SHIPPUDEN<br>Ultimate Battle</div>
+  <div id="loading-bar-wrap"><div id="loading-bar"></div></div>
+  <div id="loading-hint">LOADING SHINOBI WORLD...</div>
+</div>
+
+<!-- Sound toggle -->
+<div id="sound-toggle" title="Toggle Sound">🔊</div>
+
+<!-- Main Scene -->
+<div id="scene">
+
+  <!-- Sky -->
+  <div id="sky"></div>
+  <div id="moon"></div>
+
+  <!-- Particles canvas -->
+  <div id="particles"></div>
+
+  <!-- Kyuubi aura -->
+  <div id="kyuubi-aura"></div>
+
+  <!-- Ground -->
+  <div id="ground">
+    <div id="floor-grid"></div>
+    <div id="arena-cracks"></div>
+    <!-- Rocks -->
+    <div class="rock" style="left:5%;  width:80px;  height:70px;  border-radius:10px 14px 0 0;"></div>
+    <div class="rock" style="left:22%; width:50px;  height:45px;  border-radius:8px 10px 0 0;"></div>
+    <div class="rock" style="right:8%; width:90px;  height:80px;  border-radius:12px 8px 0 0;"></div>
+    <div class="rock" style="right:24%;width:55px;  height:50px;  border-radius:6px 12px 0 0;"></div>
+  </div>
+
+  <!-- NARUTO -->
+  <div id="naruto" class="fighter">
+    <!-- Aura ring -->
+    <div class="aura-ring naruto-ring" style="animation-delay:0s;"></div>
+    <div class="aura-ring naruto-ring" style="animation-delay:0.5s;"></div>
+    <!-- Sprite SVG -->
+    <svg id="naruto-sprite" viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body glow -->
+      <ellipse cx="40" cy="150" rx="28" ry="8" fill="rgba(255,140,0,0.3)" filter="url(#nglow)"/>
+      <!-- Legs -->
+      <rect x="22" y="110" width="14" height="45" rx="5" fill="#1a2a50"/>
+      <rect x="44" y="110" width="14" height="45" rx="5" fill="#1a2a50"/>
+      <!-- Shoes -->
+      <rect x="20" y="148" width="18" height="10" rx="4" fill="#2a1a0a"/>
+      <rect x="42" y="148" width="18" height="10" rx="4" fill="#2a1a0a"/>
+      <!-- Torso - orange jacket -->
+      <rect x="18" y="65" width="44" height="50" rx="8" fill="#FF6B00"/>
+      <!-- Jacket details -->
+      <line x1="40" y1="65" x2="40" y2="115" stroke="#cc5500" stroke-width="2"/>
+      <rect x="28" y="68" width="10" height="14" rx="2" fill="#FF8C00"/>
+      <rect x="42" y="68" width="10" height="14" rx="2" fill="#FF8C00"/>
+      <!-- Spiral symbol -->
+      <circle cx="40" cy="92" r="8" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.7"/>
+      <!-- Arms -->
+      <rect x="2"  y="70" width="16" height="38" rx="7" fill="#FF6B00"/>
+      <rect x="62" y="70" width="16" height="38" rx="7" fill="#FF6B00"/>
+      <!-- Hands -->
+      <circle cx="10"  cy="110" r="8" fill="#f0c080"/>
+      <circle cx="70"  cy="110" r="8" fill="#f0c080"/>
+      <!-- Neck -->
+      <rect x="32" y="57" width="16" height="12" rx="4" fill="#f0c080"/>
+      <!-- Head -->
+      <ellipse cx="40" cy="40" rx="24" ry="26" fill="#f0c080"/>
+      <!-- Hair - spiky blonde -->
+      <polygon points="40,14 28,24 32,10 20,20 26,8 36,16 40,4 44,16 54,8 60,20 48,10 52,24" fill="#FFD700"/>
+      <!-- Headband -->
+      <rect x="16" y="26" width="48" height="10" rx="3" fill="#5a8aaa"/>
+      <rect x="28" y="27" width="24" height="8" rx="2" fill="#7aaabb"/>
+      <!-- Leaf symbol on headband -->
+      <text x="40" y="34" font-size="8" text-anchor="middle" fill="#2a4a5a" font-weight="bold">葉</text>
+      <!-- Eyes -->
+      <ellipse cx="32" cy="44" rx="5" ry="5" fill="#1a4a80"/>
+      <ellipse cx="48" cy="44" rx="5" ry="5" fill="#1a4a80"/>
+      <circle cx="33" cy="44" r="2.5" fill="#000"/>
+      <circle cx="49" cy="44" r="2.5" fill="#000"/>
+      <circle cx="34" cy="43" r="1" fill="#fff"/>
+      <circle cx="50" cy="43" r="1" fill="#fff"/>
+      <!-- Whiskers -->
+      <line x1="14" y1="46" x2="30" y2="48" stroke="#cc8040" stroke-width="1.5" opacity="0.8"/>
+      <line x1="14" y1="50" x2="30" y2="50" stroke="#cc8040" stroke-width="1.5" opacity="0.8"/>
+      <line x1="50" y1="48" x2="66" y2="46" stroke="#cc8040" stroke-width="1.5" opacity="0.8"/>
+      <line x1="50" y1="50" x2="66" y2="50" stroke="#cc8040" stroke-width="1.5" opacity="0.8"/>
+      <!-- Nose/mouth -->
+      <ellipse cx="40" cy="52" rx="3" ry="2" fill="#d4956a"/>
+      <path d="M35 56 Q40 60 45 56" stroke="#cc8040" stroke-width="1.5" fill="none"/>
+      <!-- Chakra glow filter -->
+      <defs>
+        <filter id="nglow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- SASUKE -->
+  <div id="sasuke" class="fighter">
+    <div class="aura-ring sasuke-ring" style="animation-delay:0s;"></div>
+    <div class="aura-ring sasuke-ring" style="animation-delay:0.7s;"></div>
+    <!-- Sharingan -->
+    <div id="sharingan-overlay"></div>
+    <svg id="sasuke-sprite" viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body glow -->
+      <ellipse cx="40" cy="150" rx="28" ry="8" fill="rgba(100,0,200,0.3)" filter="url(#sglow)"/>
+      <!-- Legs -->
+      <rect x="22" y="110" width="14" height="45" rx="5" fill="#1a0040"/>
+      <rect x="44" y="110" width="14" height="45" rx="5" fill="#1a0040"/>
+      <!-- Shoes -->
+      <rect x="20" y="148" width="18" height="10" rx="4" fill="#111"/>
+      <rect x="42" y="148" width="18" height="10" rx="4" fill="#111"/>
+      <!-- Torso - dark blue -->
+      <rect x="18" y="65" width="44" height="50" rx="8" fill="#1a0060"/>
+      <!-- Uchiha fan symbol -->
+      <circle cx="40" cy="90" r="9" fill="none" stroke="#8800cc" stroke-width="1.5"/>
+      <polygon points="40,82 44,95 40,98 36,95" fill="#8800cc"/>
+      <!-- Arms -->
+      <rect x="2"  y="70" width="16" height="38" rx="7" fill="#1a0060"/>
+      <rect x="62" y="70" width="16" height="38" rx="7" fill="#1a0060"/>
+      <!-- Hands -->
+      <circle cx="10"  cy="110" r="8" fill="#d4b090"/>
+      <circle cx="70"  cy="110" r="8" fill="#d4b090"/>
+      <!-- Neck -->
+      <rect x="32" y="57" width="16" height="12" rx="4" fill="#d4b090"/>
+      <!-- Head -->
+      <ellipse cx="40" cy="40" rx="24" ry="26" fill="#d4b090"/>
+      <!-- Hair - dark blue/black spiky -->
+      <polygon points="40,14 30,22 34,8 22,18 28,6 38,14 40,2 42,14 52,6 58,18 46,8 50,22" fill="#111133"/>
+      <rect x="16" y="28" width="48" height="12" rx="2" fill="#111133"/>
+      <!-- Headband -->
+      <rect x="16" y="26" width="48" height="10" rx="3" fill="#888"/>
+      <rect x="28" y="27" width="24" height="8" rx="2" fill="#aaa"/>
+      <!-- Scratch on headband (missing nin) -->
+      <line x1="36" y1="26" x2="44" y2="36" stroke="#555" stroke-width="2"/>
+      <!-- Eyes - Sharingan red -->
+      <ellipse cx="32" cy="44" rx="5" ry="5" fill="#990000"/>
+      <ellipse cx="48" cy="44" rx="5" ry="5" fill="#990000"/>
+      <circle cx="33" cy="44" r="2.5" fill="#000"/>
+      <circle cx="49" cy="44" r="2.5" fill="#000"/>
+      <circle cx="34" cy="43" r="1" fill="#cc0000"/>
+      <circle cx="50" cy="43" r="1" fill="#cc0000"/>
+      <!-- Tomoe sharingan marks -->
+      <circle cx="29.5" cy="42" r="1.2" fill="#cc0000"/>
+      <circle cx="45.5" cy="42" r="1.2" fill="#cc0000"/>
+      <!-- Nose/mouth stern -->
+      <ellipse cx="40" cy="52" rx="3" ry="2" fill="#b48060"/>
+      <line x1="36" y1="57" x2="44" y2="57" stroke="#8a6040" stroke-width="1.5"/>
+      <defs>
+        <filter id="sglow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <!-- Naruto -->
+    <div class="fighter-hud">
+      <div class="hud-name naruto-name">⚡ NARUTO</div>
+      <div class="health-bar-wrap">
+        <div class="health-bar naruto-hp" id="naruto-hp" style="width:100%"></div>
+      </div>
+      <div class="chakra-bar-wrap">
+        <div class="chakra-bar naruto-chakra" id="naruto-chakra" style="width:100%"></div>
+      </div>
+      <div class="stat-row">
+        <span id="n-hp-text">HP 1000</span><span id="n-ck-text">CHAKRA 100</span>
+      </div>
+    </div>
+
+    <!-- Center -->
+    <div id="center-hud">
+      <div id="vs-badge">VS</div>
+      <div id="round-timer">99</div>
+      <div id="round-label">ROUND 1</div>
+    </div>
+
+    <!-- Sasuke -->
+    <div class="fighter-hud right">
+      <div class="hud-name sasuke-name">SASUKE 🔥</div>
+      <div class="health-bar-wrap">
+        <div class="health-bar sasuke-hp" id="sasuke-hp" style="width:100%"></div>
+      </div>
+      <div class="chakra-bar-wrap">
+        <div class="chakra-bar sasuke-chakra" id="sasuke-chakra" style="width:100%"></div>
+      </div>
+      <div class="stat-row">
+        <span id="s-hp-text">HP 1000</span><span id="s-ck-text">CHAKRA 100</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Announcer -->
+  <div id="announcer"></div>
+
+  <!-- Controls Panel -->
+  <div id="controls-panel">
+    <div class="ctrl-side">
+      <div class="ctrl-title">— NARUTO —</div>
+      <div class="ctrl-row">
+        <kbd class="key" id="k-a">A</kbd><span class="ctrl-label">LEFT</span>
+        <kbd class="key" id="k-d">D</kbd><span class="ctrl-label">RIGHT</span>
+        <kbd class="key" id="k-w">W</kbd><span class="ctrl-label">JUMP</span>
+        <kbd class="key" id="k-s">S</kbd><span class="ctrl-label">CROUCH</span>
+      </div>
+      <div class="ctrl-row">
+        <kbd class="key" id="k-f">F</kbd><span class="ctrl-label">PUNCH</span>
+        <kbd class="key" id="k-g">G</kbd><span class="ctrl-label">KICK</span>
+        <kbd class="key" id="k-v">V</kbd><span class="ctrl-label">RASENGAN</span>
+        <kbd class="key" id="k-b">B</kbd><span class="ctrl-label">CLONES</span>
+      </div>
+    </div>
+    <div class="ctrl-side right">
+      <div class="ctrl-title">— SASUKE —</div>
+      <div class="ctrl-row">
+        <kbd class="key sasuke-key" id="k-left">◀</kbd><span class="ctrl-label">LEFT</span>
+        <kbd class="key sasuke-key" id="k-right">▶</kbd><span class="ctrl-label">RIGHT</span>
+        <kbd class="key sasuke-key" id="k-up">▲</kbd><span class="ctrl-label">JUMP</span>
+        <kbd class="key sasuke-key" id="k-down">▼</kbd><span class="ctrl-label">BLOCK</span>
+      </div>
+      <div class="ctrl-row">
+        <kbd class="key sasuke-key" id="k-numpad1">1</kbd><span class="ctrl-label">PUNCH</span>
+        <kbd class="key sasuke-key" id="k-numpad2">2</kbd><span class="ctrl-label">KICK</span>
+        <kbd class="key sasuke-key" id="k-numpad3">3</kbd><span class="ctrl-label">CHIDORI</span>
+        <kbd class="key sasuke-key" id="k-numpad4">4</kbd><span class="ctrl-label">FIREBALL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile buttons -->
+  <div id="mobile-btns">
+    <div class="mobile-side">
+      <button class="mbtn mbtn-n" id="mb-left">◀</button>
+      <button class="mbtn mbtn-n" id="mb-right">▶</button>
+      <button class="mbtn mbtn-n" id="mb-jump">↑</button>
+    </div>
+    <div class="mobile-side">
+      <button class="mbtn mbtn-n" id="mb-punch">👊</button>
+      <button class="mbtn mbtn-n" id="mb-ras">🌀</button>
+    </div>
+  </div>
+
+  <!-- Win Screen -->
+  <div id="win-screen">
+    <div id="win-title">VICTORY!</div>
+    <div id="win-subtitle">BATTLE COMPLETE</div>
+    <button id="restart-btn">⚔ FIGHT AGAIN</button>
+  </div>
+
+</div><!-- /scene -->
+
+<script>
+// ══════════════════════════════════════════
+//  NARUTO vs SASUKE — Full Game Engine
+// ══════════════════════════════════════════
+
+const $ = id => document.getElementById(id);
+const scene = $('scene');
+const particles = $('particles');
+
+/* ── Cursor ── */
+const cur = $('cursor');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top  = e.clientY + 'px';
+});
+
+/* ── Audio Engine (Web Audio API) ── */
+let audioCtx = null, soundOn = true;
+const soundBtn = $('sound-toggle');
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+});
+
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type='sine', dur=0.18, vol=0.3, detune=0) {
+  if (!soundOn) return;
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq; osc.detune.value = detune;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+
+function playPunch()    { playTone(180,'sawtooth',0.12,0.4); playTone(90,'square',0.08,0.2,50); }
+function playKick()     { playTone(120,'sawtooth',0.15,0.5,-100); playTone(60,'sine',0.1,0.3); }
+function playRasengan() { 
+  [200,300,400,300,200].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',0.15,0.4),i*60));
+  playTone(150,'sawtooth',0.4,0.2,200);
+}
+function playChidori()  { 
+  [500,600,700,600,500,800,400].forEach((f,i)=>setTimeout(()=>playTone(f,'square',0.1,0.3),i*40));
+  playTone(200,'sawtooth',0.5,0.25,-300);
+}
+function playFireball() { [80,100,120,140,100,80].forEach((f,i)=>setTimeout(()=>playTone(f,'sawtooth',0.15,0.4),i*50)); }
+function playJump()     { playTone(250,'sine',0.1,0.2); playTone(350,'sine',0.12,0.15,100); }
+function playHit()      { playTone(80,'square',0.2,0.6); playTone(40,'sawtooth',0.15,0.3,-200); }
+function playUltimate() {
+  const notes=[200,250,300,350,400,500,600,700,800,700,600];
+  notes.forEach((f,i)=>setTimeout(()=>playTone(f,'sine',0.2,0.5),i*80));
+}
+function playAnnounce() { [300,400,500,600].forEach((f,i)=>setTimeout(()=>playTone(f,'triangle',0.2,0.4),i*100)); }
+function playWin()      {
+  const notes=[400,500,600,800,1000,800,600,500,400,500,600];
+  notes.forEach((f,i)=>setTimeout(()=>playTone(f,'sine',0.25,0.5),i*120));
+}
+function playClones()   { [150,200,250,200,150].forEach((f,i)=>setTimeout(()=>playTone(f,'square',0.1,0.3),i*60)); }
+function playBlock()    { playTone(400,'square',0.1,0.25); }
+function playKyuubi()   { [60,80,100,120,100,80].forEach((f,i)=>setTimeout(()=>playTone(f,'sawtooth',0.2,0.5,-200),i*100)); }
+
+/* ── Stars ── */
+function createStars() {
+  const sky = $('sky');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*50}%;left:${Math.random()*100}%;--d:${(Math.random()*3+1).toFixed(1)}s;--dl:${(Math.random()*4).toFixed(1)}s;`;
+    sky.appendChild(s);
+  }
+}
+
+function createClouds() {
+  const sky = $('sky');
+  for (let i = 0; i < 5; i++) {
+    const c = document.createElement('div');
+    c.className = 'cloud';
+    const w = Math.random()*200+100;
+    c.style.cssText = `width:${w}px;height:${w*0.35}px;top:${Math.random()*30+5}%;left:-${w}px;--cd:${(Math.random()*30+25).toFixed(0)}s;--cdl:${(Math.random()*20).toFixed(0)}s;`;
+    sky.appendChild(c);
+  }
+}
+
+/* ── Game State ── */
+const MAX_HP = 1000, MAX_CK = 100;
+let gameRunning = false, roundTime = 99, timerInterval;
+
+const fighters = {
+  naruto: {
+    el: $('naruto'), x: 12, y: 0, velY: 0, jumping: false, crouching: false,
+    blocking: false, facing: 1, hp: MAX_HP, chakra: MAX_CK,
+    lastAttack: 0, attackCooldown: 500, stunned: 0,
+    kyuubi: false, kyuubiTimer: 0
+  },
+  sasuke: {
+    el: $('sasuke'), x: 75, y: 0, velY: 0, jumping: false, crouching: false,
+    blocking: false, facing: -1, hp: MAX_HP, chakra: MAX_CK,
+    lastAttack: 0, attackCooldown: 500, stunned: 0,
+    sharingan: true
+  }
+};
+
+const keys = {};
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (!gameRunning) return;
+  handleAction(e.code);
+});
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+const keyMap = {
+  'KeyA':'k-a','KeyD':'k-d','KeyW':'k-w','KeyS':'k-s',
+  'KeyF':'k-f','KeyG':'k-g','KeyV':'k-v','KeyB':'k-b',
+  'ArrowLeft':'k-left','ArrowRight':'k-right','ArrowUp':'k-up','ArrowDown':'k-down',
+  'Numpad1':'k-numpad1','Digit1':'k-numpad1',
+  'Numpad2':'k-numpad2','Digit2':'k-numpad2',
+  'Numpad3':'k-numpad3','Digit3':'k-numpad3',
+  'Numpad4':'k-numpad4','Digit4':'k-numpad4'
+};
+document.addEventListener('keydown', e => {
+  const k = keyMap[e.code];
+  if (k) { const el = $(k); if (el) el.classList.add('active'); }
+});
+document.addEventListener('keyup', e => {
+  const k = keyMap[e.code];
+  if (k) { const el = $(k); if (el) el.classList.remove('active'); }
+});
+
+/* ── Action Handler ── */
+function handleAction(code) {
+  const n = fighters.naruto, s = fighters.sasuke;
+  const now = Date.now();
+
+  // Naruto actions
+  if (code === 'KeyW') jumpFighter(n, 'naruto');
+  if (code === 'KeyF') punchFighter(n, s, 'naruto');
+  if (code === 'KeyG') kickFighter(n, s, 'naruto');
+  if (code === 'KeyV') rasenganAttack(n, s);
+  if (code === 'KeyB') shadowClones(n, s);
+
+  // Sasuke actions
+  if (code === 'ArrowUp') jumpFighter(s, 'sasuke');
+  if (code === 'Numpad1' || code === 'Digit1') punchFighter(s, n, 'sasuke');
+  if (code === 'Numpad2' || code === 'Digit2') kickFighter(s, n, 'sasuke');
+  if (code === 'Numpad3' || code === 'Digit3') chidoriAttack(s, n);
+  if (code === 'Numpad4' || code === 'Digit4') fireballJutsu(s, n);
+}
+
+/* ── Movement ── */
+const SPEED = 0.4, JUMP_FORCE = -18, GRAVITY = 0.8;
+
+function jumpFighter(f, name) {
+  if (!f.jumping && !f.stunned) {
+    f.velY = JUMP_FORCE; f.jumping = true;
+    playJump();
+    createParticleBurst(f.x, 70, name === 'naruto' ? '#FF6B00' : '#6600CC', 6);
+  }
+}
+
+function punchFighter(attacker, defender, attackerName) {
+  const now = Date.now();
+  if (attacker.stunned || now - attacker.lastAttack < attacker.attackCooldown) return;
+  attacker.lastAttack = now;
+  playPunch();
+  const dist = Math.abs(attacker.x - defender.x);
+  let dmg = 60;
+  if (defender.blocking) dmg = 10;
+  if (dist < 18) applyDamage(defender, dmg, attackerName === 'naruto' ? 'sasuke' : 'naruto');
+  spawnPunchEffect(attacker, attackerName);
+  flashEffect(attacker.x < 50 ? 25 : 75, 50, attackerName);
+}
+
+function kickFighter(attacker, defender, attackerName) {
+  const now = Date.now();
+  if (attacker.stunned || now - attacker.lastAttack < attacker.attackCooldown) return;
+  attacker.lastAttack = now;
+  playKick();
+  const dist = Math.abs(attacker.x - defender.x);
+  let dmg = 80;
+  if (defender.blocking) dmg = 15;
+  if (dist < 20) applyDamage(defender, dmg, attackerName === 'naruto' ? 'sasuke' : 'naruto');
+  spawnPunchEffect(attacker, attackerName);
+  shakeScreen();
+}
+
+function rasenganAttack(n, s) {
+  const now = Date.now();
+  if (n.stunned || now - n.lastAttack < 1200 || n.chakra < 30) return;
+  n.lastAttack = now; n.chakra -= 30;
+  playRasengan();
+  spawnRasengan();
+  showAnnouncer('RASENGAN!', '#FFD700');
+  setTimeout(() => {
+    const dist = Math.abs(n.x - s.x);
+    let dmg = 180;
+    if (s.blocking) dmg = 40;
+    applyDamage(s, dmg, 'sasuke');
+    shakeScreen(); flashEffect(70, 50, 'naruto');
+    createParticleBurst(s.x, 60, '#00CFFF', 20);
+  }, 400);
+}
+
+function shadowClones(n, s) {
+  const now = Date.now();
+  if (n.stunned || now - n.lastAttack < 1800 || n.chakra < 50) return;
+  n.lastAttack = now; n.chakra -= 50;
+  playClones();
+  showAnnouncer('SHADOW CLONE JUTSU!', '#FFD700');
+  // Spawn ghost clones
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      const clone = document.createElement('div');
+      clone.style.cssText = `position:absolute;bottom:30%;left:${n.x + (i-1)*10}%;width:70px;height:150px;opacity:0.4;background:radial-gradient(circle,rgba(255,140,0,0.5),transparent);border-radius:50% 50% 30% 30%;animation:particleFly 0.8s ease-out forwards;--tx:${(i-1)*50}px;--ty:-60px;`;
+      scene.appendChild(clone);
+      setTimeout(() => clone.remove(), 900);
+    }, i * 120);
+  }
+  setTimeout(() => {
+    let dmg = 120; if (s.blocking) dmg = 25;
+    applyDamage(s, dmg, 'sasuke');
+  }, 600);
+}
+
+function chidoriAttack(s, n) {
+  const now = Date.now();
+  if (s.stunned || now - s.lastAttack < 1200 || s.chakra < 30) return;
+  s.lastAttack = now; s.chakra -= 30;
+  playChidori();
+  spawnChidori();
+  showAnnouncer('CHIDORI!', '#8800FF');
+  // Activate sharingan visual
+  const sh = $('sharingan-overlay');
+  sh.style.right = '10%'; sh.style.top = '20%'; sh.style.opacity = '0.9';
+  setTimeout(()=> sh.style.opacity = '0', 1500);
+  setTimeout(() => {
+    let dmg = 190; if (n.blocking) dmg = 45;
+    applyDamage(n, dmg, 'naruto');
+    shakeScreen(); flashEffect(25, 50, 'sasuke');
+    createParticleBurst(n.x, 60, '#6600CC', 20);
+    if (n.hp <= 300 && !n.kyuubi) activateKyuubi(n);
+  }, 400);
+}
+
+function fireballJutsu(s, n) {
+  const now = Date.now();
+  if (s.stunned || now - s.lastAttack < 1500 || s.chakra < 40) return;
+  s.lastAttack = now; s.chakra -= 40;
+  playFireball();
+  showAnnouncer('FIRE STYLE: FIREBALL!', '#FF4400');
+  // Fireball projectile
+  const fb = document.createElement('div');
+  fb.style.cssText = `position:absolute;bottom:40%;right:${100-s.x-5}%;width:55px;height:55px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ff8800 30%,#ff2200 70%,transparent 100%);box-shadow:0 0 30px #ff4400,0 0 60px rgba(255,100,0,0.6);z-index:70;animation:fireballFly 0.7s ease-out forwards;`;
+  const style = document.createElement('style');
+  style.textContent = `@keyframes fireballFly{from{right:${100-s.x-5}%}to{right:${100-n.x+5}%}}`;
+  document.head.appendChild(style);
+  scene.appendChild(fb);
+  createParticleBurst(s.x - 10, 60, '#FF4400', 8);
+  setTimeout(() => {
+    fb.remove(); style.remove();
+    let dmg = 150; if (n.blocking) dmg = 30;
+    applyDamage(n, dmg, 'naruto');
+    shakeScreen(); flashEffect(25, 50, 'sasuke');
+    createParticleBurst(n.x, 60, '#FF4400', 15);
+    if (n.hp <= 300 && !n.kyuubi) activateKyuubi(n);
+  }, 650);
+}
+
+function activateKyuubi(n) {
+  n.kyuubi = true;
+  playKyuubi();
+  $('kyuubi-aura').style.opacity = '1';
+  showAnnouncer('NINE-TAILS AWAKENS!', '#FF3300');
+  $('naruto').style.filter = 'drop-shadow(0 0 24px rgba(255,80,0,1)) drop-shadow(0 0 48px rgba(255,50,0,0.8))';
+  n.attackCooldown = 300; // faster attacks
+  setTimeout(() => {
+    n.kyuubi = false;
+    $('kyuubi-aura').style.opacity = '0';
+    $('naruto').style.filter = 'drop-shadow(0 0 16px rgba(255,140,0,0.8))';
+    n.attackCooldown = 500;
+  }, 8000);
+}
+
+/* ── Damage ── */
+function applyDamage(target, dmg, targetName) {
+  if (!gameRunning) return;
+  target.hp = Math.max(0, target.hp - dmg);
+  playHit();
+  // Stun briefly
+  target.stunned = Date.now() + 400;
+  // Flash red
+  target.el.style.filter = `drop-shadow(0 0 20px rgba(255,0,0,0.9)) brightness(2)`;
+  setTimeout(() => {
+    target.el.style.filter = `drop-shadow(0 0 16px var(--aura))`;
+    target.stunned = 0;
+  }, 400);
+  updateHUD();
+  if (target.hp <= 0) endGame(targetName === 'naruto' ? 'SASUKE' : 'NARUTO');
+}
+
+/* ── HUD ── */
+function updateHUD() {
+  const n = fighters.naruto, s = fighters.sasuke;
+  $('naruto-hp').style.width = (n.hp / MAX_HP * 100) + '%';
+  $('sasuke-hp').style.width  = (s.hp / MAX_HP * 100) + '%';
+  $('naruto-chakra').style.width = (n.chakra / MAX_CK * 100) + '%';
+  $('sasuke-chakra').style.width  = (s.chakra / MAX_CK * 100) + '%';
+  $('n-hp-text').textContent = 'HP ' + n.hp;
+  $('s-hp-text').textContent = 'HP ' + s.hp;
+  $('n-ck-text').textContent = 'CHAKRA ' + n.chakra;
+  $('s-ck-text').textContent = 'CHAKRA ' + s.chakra;
+  // Color shift on low HP
+  $('naruto-hp').style.background = n.hp < 200
+    ? 'linear-gradient(90deg,#ff2222,#ff6666)'
+    : 'linear-gradient(90deg, #FF6B00, #FFD700)';
+  $('sasuke-hp').style.background  = s.hp < 200
+    ? 'linear-gradient(90deg,#ff2222,#ff6666)'
+    : 'linear-gradient(90deg, #6600CC, #00CFFF)';
+}
+
+/* ── Effects ── */
+function flashEffect(xPct, yPct, who) {
+  const f = document.createElement('div');
+  f.className = 'jutsu-flash' + (who === 'sasuke' ? ' sasuke-flash' : '');
+  f.style.setProperty('--fx', xPct + '%');
+  f.style.setProperty('--fy', yPct + '%');
+  scene.appendChild(f);
+  setTimeout(() => f.remove(), 400);
+}
+
+function spawnPunchEffect(f, name) {
+  const el = document.createElement('div');
+  el.className = 'punch-effect ' + (name === 'naruto' ? 'naruto-punch' : 'sasuke-punch');
+  el.style.left = (f.x + (name === 'naruto' ? 8 : -6)) + '%';
+  el.style.bottom = '38%';
+  scene.appendChild(el);
+  setTimeout(() => el.remove(), 350);
+}
+
+function spawnRasengan() {
+  const r = document.createElement('div');
+  r.className = 'rasengan';
+  r.style.bottom = '38%'; r.style.left = '22%';
+  scene.appendChild(r);
+  setTimeout(() => r.remove(), 650);
+}
+
+function spawnChidori() {
+  const c = document.createElement('div');
+  c.className = 'chidori';
+  c.style.bottom = '38%'; c.style.right = '22%';
+  scene.appendChild(c);
+  setTimeout(() => c.remove(), 650);
+}
+
+function createParticleBurst(xPct, yPct, color, count) {
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 10 + 4;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.random() * 80 + 20;
+    p.style.cssText = `
+      left:${xPct}%;bottom:${yPct}%;
+      width:${size}px;height:${size}px;
+      background:${color};
+      box-shadow:0 0 ${size}px ${color};
+      --tx:${Math.cos(angle)*dist}px;
+      --ty:${Math.sin(angle)*dist - 50}px;
+      --pt:${(Math.random()*0.5+0.3).toFixed(2)}s;
+      animation-delay:${(Math.random()*0.1).toFixed(2)}s;
+    `;
+    particles.appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  }
+}
+
+function shakeScreen() {
+  scene.classList.remove('shake');
+  void scene.offsetWidth;
+  scene.classList.add('shake');
+  setTimeout(() => scene.classList.remove('shake'), 350);
+}
+
+let announcerTimeout;
+function showAnnouncer(text, color='#FFD700') {
+  const el = $('announcer');
+  el.textContent = text;
+  el.style.color = color;
+  el.style.textShadow = `0 0 20px ${color}, 0 0 60px ${color}`;
+  el.classList.remove('hide','show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  clearTimeout(announcerTimeout);
+  announcerTimeout = setTimeout(() => {
+    el.classList.remove('show'); el.classList.add('hide');
+  }, 1600);
+}
+
+/* ── AI (Sasuke auto-fights) ── */
+let aiCooldown = 0;
+function sasukeAI(now) {
+  const n = fighters.naruto, s = fighters.sasuke;
+  if (s.stunned > now || now < aiCooldown) return;
+  const dist = Math.abs(n.x - s.x);
+  // Move toward naruto
+  if (dist > 18) {
+    s.x += n.x < s.x ? -SPEED * 0.8 : SPEED * 0.8;
+  }
+  // Attack logic
+  if (dist < 18) {
+    const r = Math.random();
+    if (r < 0.3) { punchFighter(s, n, 'sasuke'); aiCooldown = now + 600; }
+    else if (r < 0.5) { kickFighter(s, n, 'sasuke'); aiCooldown = now + 700; }
+    else if (r < 0.65 && s.chakra >= 30) { chidoriAttack(s, n); aiCooldown = now + 1400; }
+    else if (r < 0.8 && s.chakra >= 40) { fireballJutsu(s, n); aiCooldown = now + 1700; }
+    else { s.blocking = true; aiCooldown = now + 300; setTimeout(()=>s.blocking=false,300); }
+  } else if (dist < 40 && Math.random() < 0.3 && s.chakra >= 40) {
+    fireballJutsu(s, n); aiCooldown = now + 1800;
+  }
+  // Occasionally jump
+  if (Math.random() < 0.008) jumpFighter(s, 'sasuke');
+  // Chakra regen
+  if (Math.random() < 0.01) s.chakra = Math.min(MAX_CK, s.chakra + 1);
+}
+
+/* ── Physics Loop ── */
+function physicsUpdate() {
+  const n = fighters.naruto, s = fighters.sasuke;
+  const now = Date.now();
+
+  // Movement input - Naruto
+  if (keys['KeyA'] && !n.stunned) n.x = Math.max(2, n.x - SPEED);
+  if (keys['KeyD'] && !n.stunned) n.x = Math.min(88, n.x + SPEED);
+  n.blocking  = !!keys['KeyS'];
+  n.crouching = !!keys['KeyS'];
+
+  // Movement input - Sasuke (also has AI)
+  if (keys['ArrowLeft']  && !s.stunned) s.x = Math.max(2, s.x - SPEED);
+  if (keys['ArrowRight'] && !s.stunned) s.x = Math.min(88, s.x + SPEED);
+  s.blocking = !!keys['ArrowDown'];
+
+  // Gravity
+  for (const [name, f] of Object.entries(fighters)) {
+    f.velY += GRAVITY;
+    f.y    -= f.velY * 0.12;
+    if (f.y >= 0) { f.y = 0; f.velY = 0; f.jumping = false; }
+    f.el.style.bottom = (30 + f.y) + '%';
+  }
+
+  // Facing direction
+  if (n.x < s.x) { n.facing=1; n.el.style.transform='scaleX(1)'; }
+  else            { n.facing=-1; n.el.style.transform='scaleX(-1)'; }
+  // Sasuke always mirrored base
+  if (s.x < n.x) { s.el.style.transform='scaleX(-1)'; }
+  else            { s.el.style.transform='scaleX(1)'; }
+
+  // Position fighters
+  n.el.style.left = n.x + '%';
+  s.el.style.right = (100 - s.x - 5) + '%';
+  s.el.style.left = 'unset';
+
+  // Chakra regen (naruto)
+  if (Math.random() < 0.005) n.chakra = Math.min(MAX_CK, n.chakra + 1);
+
+  // AI
+  sasukeAI(now);
+
+  updateHUD();
+}
+
+/* ── Game Loop ── */
+let raf;
+function gameLoop() {
+  if (!gameRunning) return;
+  physicsUpdate();
+  raf = requestAnimationFrame(gameLoop);
+}
+
+/* ── Timer ── */
+function startTimer() {
+  roundTime = 99; $('round-timer').textContent = roundTime;
+  timerInterval = setInterval(() => {
+    roundTime--;
+    $('round-timer').textContent = roundTime;
+    if (roundTime <= 10) $('round-timer').style.color = '#FF4444';
+    if (roundTime <= 0) {
+      // Time up: who has more HP wins
+      const n = fighters.naruto, s = fighters.sasuke;
+      endGame(n.hp >= s.hp ? 'NARUTO' : 'SASUKE');
+    }
+  }, 1000);
+}
+
+/* ── End / Win ── */
+function endGame(winner) {
+  gameRunning = false;
+  cancelAnimationFrame(raf);
+  clearInterval(timerInterval);
+  const isNaruto = winner === 'NARUTO';
+  const wt = $('win-title');
+  wt.textContent = winner + ' WINS!';
+  wt.style.color = isNaruto ? '#FF6B00' : '#8800CC';
+  wt.style.textShadow = `0 0 30px ${isNaruto ? '#FF6B00' : '#8800CC'}`;
+  $('win-screen').classList.add('active');
+  playWin();
+  showAnnouncer(winner + ' WINS!', isNaruto ? '#FFD700' : '#AA00FF');
+}
+
+function resetGame() {
+  const n = fighters.naruto, s = fighters.sasuke;
+  n.hp = MAX_HP; n.chakra = MAX_CK; n.x = 12; n.y = 0; n.velY = 0; n.jumping = false; n.stunned = 0; n.kyuubi = false;
+  s.hp = MAX_HP; s.chakra = MAX_CK; s.x = 75; s.y = 0; s.velY = 0; s.jumping = false; s.stunned = 0;
+  $('kyuubi-aura').style.opacity = '0';
+  $('naruto').style.filter = 'drop-shadow(0 0 16px rgba(255,140,0,0.8))';
+  $('round-timer').style.color = '#fff';
+  $('win-screen').classList.remove('active');
+  updateHUD();
+  clearInterval(timerInterval);
+  startTimer();
+  gameRunning = true;
+  gameLoop();
+  playAnnounce();
+  showAnnouncer('FIGHT!', '#FFD700');
+}
+
+$('restart-btn').addEventListener('click', resetGame);
+
+/* ── Mobile buttons ── */
+const mobileMap = {
+  'mb-left':  () => { fighters.naruto.x = Math.max(2, fighters.naruto.x - SPEED*3); },
+  'mb-right': () => { fighters.naruto.x = Math.min(88, fighters.naruto.x + SPEED*3); },
+  'mb-jump':  () => jumpFighter(fighters.naruto, 'naruto'),
+  'mb-punch': () => punchFighter(fighters.naruto, fighters.sasuke, 'naruto'),
+  'mb-ras':   () => rasenganAttack(fighters.naruto, fighters.sasuke),
+};
+Object.entries(mobileMap).forEach(([id, fn]) => {
+  const btn = $(id);
+  if (btn) {
+    btn.addEventListener('touchstart', e => { e.preventDefault(); fn(); }, {passive:false});
+    btn.addEventListener('mousedown', fn);
+  }
+});
+
+/* ── Ambient particles ── */
+function ambientParticles() {
+  setInterval(() => {
+    if (!gameRunning) return;
+    const p = document.createElement('div');
+    const isNaruto = Math.random() > 0.5;
+    const size = Math.random() * 4 + 2;
+    p.className = 'particle';
+    p.style.cssText = `
+      left:${isNaruto ? fighters.naruto.x : fighters.sasuke.x}%;
+      bottom:${32 + Math.random()*20}%;
+      width:${size}px;height:${size}px;
+      background:${isNaruto ? 'rgba(255,140,0,0.6)' : 'rgba(100,0,220,0.6)'};
+      box-shadow:0 0 ${size*2}px ${isNaruto ? '#FF6B00' : '#6600CC'};
+      --tx:${(Math.random()-0.5)*40}px;--ty:${-(Math.random()*40+20)}px;
+      --pt:${(Math.random()*1+0.5).toFixed(2)}s;
+    `;
+    particles.appendChild(p);
+    setTimeout(() => p.remove(), 1500);
+  }, 200);
+}
+
+/* ── Loading ── */
+function startLoading() {
+  const bar = $('loading-bar');
+  let prog = 0;
+  const iv = setInterval(() => {
+    prog += Math.random() * 8 + 2;
+    if (prog >= 100) { prog = 100; clearInterval(iv); launchGame(); }
+    bar.style.width = prog + '%';
+  }, 80);
+}
+
+function launchGame() {
+  setTimeout(() => {
+    $('loading').classList.add('fade');
+    setTimeout(() => { $('loading').remove(); }, 800);
+    createStars(); createClouds();
+    ambientParticles();
+    // Intro sequence
+    setTimeout(() => { playAnnounce(); showAnnouncer('ROUND 1 — FIGHT!', '#FFD700'); }, 600);
+    setTimeout(() => { gameRunning = true; startTimer(); gameLoop(); }, 1400);
+  }, 400);
+}
+
+startLoading();
+</script>
+</body>
+</html>
